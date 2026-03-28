@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B2 English Grammar - Weekly Test</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        #timer { position: fixed; top: 20px; right: 20px; background: #e74c3c; color: white; padding: 10px 20px; border-radius: 50px; font-weight: bold; font-size: 1.2em; z-index: 1000; }
+        .question-block { margin-bottom: 25px; padding: 15px; border-left: 5px solid #3498db; background: #fafafa; }
+        .question-text { font-weight: bold; margin-bottom: 10px; display: block; }
+        .options label { display: block; margin: 5px 0; cursor: pointer; padding: 5px; border-radius: 4px; transition: background 0.2s; }
+        .options label:hover { background: #edf2f7; }
+        button#submit-btn { display: block; width: 100%; padding: 15px; background: #27ae60; color: white; border: none; border-radius: 5px; font-size: 1.1em; cursor: pointer; margin-top: 20px; }
+        button#submit-btn:hover { background: #219150; }
+        #results { display: none; margin-top: 30px; }
+        .correct-list { color: #27ae60; list-style-type: none; padding: 0; }
+        .wrong-list { color: #e74c3c; list-style-type: none; padding: 0; }
+        .result-item { margin-bottom: 15px; padding: 10px; border-bottom: 1px solid #eee; }
+        .summary-box { padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 20px; font-size: 1.5em; font-weight: bold; }
+        .hidden { display: none; }
+        .export-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-export { flex: 1; padding: 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; transition: opacity 0.2s; }
+        .btn-pdf { background: #e67e22; }
+        .btn-txt { background: #34495e; }
+        .btn-restart { background: #3498db; width: 100%; margin-top: 10px; padding: 15px; border: none; border-radius: 5px; color: white; cursor: pointer; }
+        
+        @media print {
+            #timer, .btn-restart, .export-buttons { display: none !important; }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; max-width: 100%; }
+        }
+        @media (max-width: 600px) { 
+            #timer { position: static; text-align: center; margin-bottom: 10px; }
+            .export-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="timer">Time Left: 45:00</div>
+
+<div class="container" id="quiz-container">
+    <h1>B2 English Grammar - End of Week Test</h1>
+    <p style="text-align: center;"><em>Focus: Advanced Tenses, Conditionals, and Structures.</em></p>
+    <form id="quiz-form">
+        <div id="questions-wrapper"></div>
+        <button type="button" id="submit-btn" onclick="calculateResults()">Submit My Answers</button>
+    </form>
+</div>
+
+<div class="container" id="results">
+    <h1>Test Results</h1>
+    <div id="score-summary" class="summary-box"></div>
+    
+    <div class="export-buttons">
+        <button onclick="window.print()" class="btn-export btn-pdf">Save as PDF / Print</button>
+        <button onclick="exportToTxt()" class="btn-export btn-txt">Download Summary (.txt)</button>
+    </div>
+
+    <h3>✅ Correct Answers</h3>
+    <ul id="list-correct" class="correct-list"></ul>
+    
+    <hr>
+    
+    <h3>❌ Mistakes to Review</h3>
+    <ul id="list-wrong" class="wrong-list"></ul>
+    
+    <button onclick="location.reload()" class="btn-restart">Restart Test</button>
+</div>
+
+<script>
+    const questions = [
+        { q: "By the time you arrive, I ___ my homework.", options: ["will finish", "will have finished", "finished", "am finishing"], correct: 1 },
+        { q: "If I ___ you, I would take that job offer.", options: ["was", "am", "were", "had been"], correct: 2 },
+        { q: "I am looking forward ___ you next week.", options: ["to see", "seeing", "to seeing", "see"], correct: 2 },
+        { q: "She ___ in London for ten years before she moved to Paris.", options: ["has lived", "had been living", "was living", "lives"], correct: 1 },
+        { q: "You ___ take an umbrella; it's definitely not going to rain.", options: ["mustn't", "shouldn't", "don't have to", "can't"], correct: 2 },
+        { q: "I wish I ___ more time to finish the project yesterday.", options: ["have", "had had", "would have", "had"], correct: 1 },
+        { q: "The man ___ car was stolen called the police.", options: ["who", "which", "whose", "whom"], correct: 2 },
+        { q: "Which sentence is correct?", options: ["I used to smoke, but I quit.", "I am used to smoke every day.", "I use to smoke when I was young.", "I used to smoking."], correct: 0 },
+        { q: "Despite ___ hard, he didn't pass the exam.", options: ["he studied", "studying", "of studying", "that he studied"], correct: 1 },
+        { q: "Passive voice: 'They are building a new bridge.'", options: ["A new bridge is built.", "A new bridge was being built.", "A new bridge is being built.", "A new bridge has been built."], correct: 2 },
+        { q: "'I will call you,' he said.", options: ["He said he will call me.", "He said he would call me.", "He said that he calls me.", "He told he would call me."], correct: 1 },
+        { q: "I'm not used to ___ early.", options: ["get up", "getting up", "got up", "have gotten up"], correct: 1 },
+        { q: "Hardly ___ started the movie when the power went out.", options: ["did we", "we had", "had we", "have we"], correct: 2 },
+        { q: "I would rather ___ home than go out tonight.", options: ["stay", "to stay", "staying", "stayed"], correct: 0 },
+        { q: "___ the heavy traffic, we arrived on time.", options: ["Although", "In spite of", "Even though", "However"], correct: 1 },
+        { q: "You had better ___ late for the interview.", options: ["don't be", "not to be", "not be", "aren't"], correct: 2 },
+        { q: "You haven't seen my keys, ___?", options: ["have you", "haven't you", "did you", "do you"], correct: 0 },
+        { q: "If I ___ more money, I would have traveled around the world.", options: ["had", "would have", "had had", "have had"], correct: 2 },
+        { q: "He denied ___ the money.", options: ["to steal", "steal", "stealing", "stolen"], correct: 2 },
+        { q: "It's high time we ___.", options: ["leave", "left", "will leave", "are leaving"], correct: 1 },
+        { q: "The lights are off and no one is answering. They ___ out.", options: ["must have gone", "should go", "can't have gone", "might go"], correct: 0 },
+        { q: "Rarely ___ such a beautiful sunset.", options: ["I have seen", "have I seen", "I saw", "did I saw"], correct: 1 },
+        { q: "The meeting was ___ due to the strike.", options: ["called off", "put off", "broken off", "set off"], correct: 0 },
+        { q: "I'd rather you ___ tell anyone what I just said.", options: ["don't", "didn't", "not", "won't"], correct: 1 },
+        { q: "He is said ___ the richest man in the country.", options: ["that he is", "to be", "being", "for being"], correct: 1 },
+        { q: "I suggest ___ a doctor immediately.", options: ["you to see", "seeing", "to see", "you saw"], correct: 1 },
+        { q: "No sooner ___ the phone than it started ringing again.", options: ["I had hung up", "did I hang up", "had I hung up", "I hung up"], correct: 2 },
+        { q: "If only I ___ her the truth when I had the chance.", options: ["told", "have told", "had told", "would tell"], correct: 2 },
+        { q: "He worked hard ___ he could get a promotion.", options: ["so that", "in order to", "for", "because"], correct: 0 },
+        { q: "I've been playing tennis ___ I was a child.", options: ["for", "since", "during", "from"], correct: 1 },
+        { q: "You ___ have told me! I was so worried.", options: ["ought", "must", "should", "can"], correct: 2 },
+        { q: "I can't ___ what he is saying; it's too noisy.", options: ["make out", "take in", "look up", "get through"], correct: 0 },
+        { q: "Unless it ___ tomorrow, we'll go for a hike.", options: ["rains", "will rain", "doesn't rain", "rained"], correct: 0 },
+        { q: "The book, ___ was published in 1920, is a classic.", options: ["that", "which", "who", "whose"], correct: 1 },
+        { q: "I wish you ___ making that annoying noise!", options: ["stop", "will stop", "would stop", "stopped"], correct: 2 },
+        { q: "I had my car ___ yesterday.", options: ["repair", "repaired", "to repair", "repairing"], correct: 1 },
+        { q: "By next December, I ___ here for five years.", options: ["will be living", "will have been living", "am living", "will live"], correct: 1 },
+        { q: "He admitted ___ the vase.", options: ["to break", "breaking", "break", "of breaking"], correct: 1 },
+        { q: "Provided ___ you pay me back, I will lend you the money.", options: ["that", "which", "whether", "in case"], correct: 0 },
+        { q: "Passive form: 'Someone has stolen my bike.'", options: ["My bike was stolen.", "My bike has been stolen.", "My bike is stolen.", "My bike had been stolen."], correct: 1 },
+        { q: "It's no use ___ about it now.", options: ["to cry", "crying", "cry", "in crying"], correct: 1 },
+        { q: "If I had known, I ___ there.", options: ["wouldn't go", "didn't go", "wouldn't have gone", "won't have gone"], correct: 2 },
+        { q: "You ___ better go now before the rain starts.", options: ["would", "should", "had", "did"], correct: 2 },
+        { q: "I managed to finish the report ___ the power cut.", options: ["although", "despite", "even though", "whereas"], correct: 1 },
+        { q: "The news ___ so shocking that I couldn't believe it.", options: ["were", "was", "are", "have been"], correct: 1 },
+        { q: "He ___ his keys; he was just using them.", options: ["can't have lost", "mustn't lose", "shouldn't have lost", "might not lose"], correct: 0 },
+        { q: "Everyone is here, ___?", options: ["isn't he", "aren't they", "isn't it", "don't they"], correct: 1 },
+        { q: "I'm used to ___ in a big city.", options: ["live", "living", "to live", "lived"], correct: 1 },
+        { q: "'Where do you live?' she asked me.", options: ["She asked me where did I live.", "She asked me where I lived.", "She asked me where do I live.", "She asked me where I live."], correct: 1 },
+        { q: "___ I like her, I don't trust her business sense.", options: ["While", "Because", "Since", "As"], correct: 0 }
+    ];
+
+    const wrapper = document.getElementById('questions-wrapper');
+    questions.forEach((item, index) => {
+        let qDiv = document.createElement('div');
+        qDiv.className = 'question-block';
+        qDiv.innerHTML = `<span class="question-text">${index + 1}. ${item.q}</span>
+            <div class="options">
+                ${item.options.map((opt, i) => `
+                    <label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>
+                `).join('')}
+            </div>`;
+        wrapper.appendChild(qDiv);
+    });
+
+    let timeLeft = 45 * 60;
+    const timerDisplay = document.getElementById('timer');
+    const interval = setInterval(() => {
+        let minutes = Math.floor(timeLeft / 60);
+        let seconds = timeLeft % 60;
+        timerDisplay.innerHTML = `Time Left: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        if (timeLeft <= 0) {
+            clearInterval(interval);
+            calculateResults();
+        }
+        timeLeft--;
+    }, 1000);
+
+    let globalScore = 0;
+    let mistakeDetails = [];
+
+    function calculateResults() {
+        clearInterval(interval);
+        let score = 0;
+        mistakeDetails = [];
+        const correctList = document.getElementById('list-correct');
+        const wrongList = document.getElementById('list-wrong');
+        correctList.innerHTML = '';
+        wrongList.innerHTML = '';
+
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const li = document.createElement('li');
+            li.className = 'result-item';
+            
+            const userChoice = selected ? item.options[selected.value] : "No answer";
+            li.innerHTML = `<strong>Q${index + 1}:</strong> ${item.q} <br> 
+                            <span>Your answer: ${userChoice}</span><br>
+                            <em>Correct answer: ${item.options[item.correct]}</em>`;
+
+            if (selected && parseInt(selected.value) === item.correct) {
+                score++;
+                correctList.appendChild(li);
+            } else {
+                wrongList.appendChild(li);
+                mistakeDetails.push(`Q${index + 1}: ${item.q}\nYour answer: ${userChoice}\nCorrect answer: ${item.options[item.correct]}\n`);
+            }
+        });
+
+        globalScore = score;
+        document.getElementById('quiz-container').classList.add('hidden');
+        timerDisplay.classList.add('hidden');
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.style.display = 'block';
+        
+        const summary = document.getElementById('score-summary');
+        summary.innerHTML = `Your Score: ${score} / ${questions.length}`;
+        summary.style.backgroundColor = score >= 35 ? '#d4edda' : '#f8d7da';
+        summary.style.color = score >= 35 ? '#155724' : '#721c24';
+        
+        window.scrollTo(0, 0);
+    }
+
+    function exportToTxt() {
+        let text = `B2 English Grammar Test - Results\n`;
+        text += `Score: ${globalScore} / ${questions.length}\n`;
+        text += `Date: ${new Date().toLocaleString()}\n\n`;
+        text += `--- MISTAKES TO REVIEW ---\n\n`;
+        
+        if (mistakeDetails.length === 0) {
+            text += "Perfect score! No mistakes to review.";
+        } else {
+            text += mistakeDetails.join("\n");
+        }
+
+        const blob = new Blob([text], { type: 'text/plain' });
+        const anchor = document.createElement('a');
+        anchor.download = `B2_Grammar_Results.txt`;
+        anchor.href = (window.webkitURL || window.URL).createObjectURL(blob);
+        anchor.dataset.downloadurl = ['text/plain', anchor.download, anchor.href].join(':');
+        anchor.click();
+    }
+</script>
+
+</body>
+</html>
